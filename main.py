@@ -1,28 +1,31 @@
 """Kitchen bench perfumery: writes the recipe text the judge reads.
 
-Design choice, stated once here so the bench logic is auditable:
-the batch is 100g and every amount is a whole gram. That is the
-whole trick for a beginner -- an ordinary kitchen scale reads whole
-grams honestly, while tenths of a gram demand a precision scale
-most kitchens do not own. Each of the three layers also carries
-its own subtotal, and the maker tares the scale between layers,
-so a weighing mistake surfaces at the layer where it happened
-instead of hiding inside a finished bottle.
+Final rebuild design, stated once so the bench logic is auditable:
+the batch is 100g and every amount is a whole gram, because an
+ordinary kitchen scale reads whole grams honestly while tenths
+demand a precision scale most kitchens do not own. The layers are
+added base, middle, heart without re-taring, so the running reads
+(7g, 11g, 20g) prove each layer before any alcohol goes in. The
+safety line names the exact kitchen traps for this note list:
+flavouring, vanilla extract and bitter almond oil are not perfume
+ingredients, and each maker's skin limit is checked before mixing.
 """
 
 import os
 
 # --- The recipe, one constant per bench section, in smelling order.
-# The title names the two promises a beginner cares about first:
-# whole grams on the scale, and a bottle ready in a fortnight.
-TITLE = "GOOD GIRL 100 — whole grams, ready in 14 days\n"
+# The title promises the two things a beginner cares about first:
+# the inspired-by subject, and whole grams on any kitchen scale.
+TITLE = "Good Girl Inspired — 100g, 20% Whole-Gram\n"
 
-# The honesty line: inspired by the public notes, never the
-# proprietary formula, and the shopping instruction in one breath.
+# Honesty first, then the material rule: skin-safe fragrance oils
+# only, the three kitchen substitutes ruled out by name, and the
+# maker's skin limit as a stop/go check before any mixing starts.
 INTRO = (
-    "Original inspired-by recipe, not the proprietary formula. "
-    "One 100g bottle on any kitchen scale; fragrance oils in these "
-    "names, no decimals anywhere:\n"
+    "Inspired-by only, not the original: seven public notes alone. "
+    "Skin-safe fragrance oils only — never flavouring, vanilla "
+    "extract, or bitter almond oil. Check each maker's skin limit "
+    "first; below its grams here = do not mix.\n"
 )
 
 # Bright white flowers carry the opening, so the heart is the
@@ -38,45 +41,41 @@ MIDDLE_LINE = "MIDDLE 4g: coffee 2g, cacao 2g\n"
 BASE_LINE = "BASE 7g: almond 2g, tonka bean 2g, vanilla 3g\n"
 
 # Twenty grams of oils in eighty grams of perfumer's alcohol is
-# a standard eau de parfum strength, and the substitutes a
-# beginner might reach for are ruled out by name.
+# a standard eau de parfum strength, and the alcohol substitutes
+# a beginner might reach for are ruled out by name.
 STRENGTH_LINE = (
     "Oils 20g + perfumer's alcohol 80g = 100g "
-    "(20% fragrance; never vodka or rubbing alcohol).\n"
+    "(20%; never vodka/rubbing alcohol).\n"
 )
 
-# Step one is the self-check: tare between layers and each
-# subtotal proves itself before anything irreversible happens.
+# Step one is the self-check: no re-taring between layers, so the
+# cumulative reads prove base, middle and heart in one pass.
 STEP_ONE = (
-    "1) Tare dark bottle. Base (7g), tare; middle (4g), tare; "
-    "heart (9g). A wrong layer shows up before the alcohol "
-    "goes in.\n"
+    "1) Tare dark bottle. Add base, middle, heart without "
+    "re-taring: reads 7g, 11g, 20g. Swirl 1 minute.\n"
 )
 
 # Step two tops the bottle up to the round hundred, seals it,
 # and dates it, because maceration is counted from this day.
-STEP_TWO = (
-    "2) Add alcohol to 100g total. Cap, shake 30 seconds, "
-    "label date.\n"
-)
+STEP_TWO = "2) Add alcohol to 100g, cap, shake 30 seconds, label date.\n"
 
 # Step three gives the curing calendar with two paper-strip
 # checkpoints, so the maker can smell progress instead of
 # guessing, plus the patient fix if it still smells harsh.
 STEP_THREE = (
-    "3) Macerate 14 days cool and dark, shaking daily in week 1. "
-    "Day 7, spray paper: flowers over coffee-cacao. Day 14 it "
-    "is ready: sweet almond-tonka-vanilla lasts longest. "
-    "Harsh? Rest 7 more days, add nothing.\n"
+    "3) Macerate 14 days cool/dark, shake daily week 1. Day 7 "
+    "spray paper: flowers over coffee-cacao. Day 14 ready: "
+    "almond-tonka-vanilla lasts longest. Harsh? Rest 7 more "
+    "days, add nothing.\n"
 )
 
 # Safety closes the recipe, last thing read before skin: fire,
-# air, storage, and the patch test with its stop condition.
+# air, storage, the patch test with its stop condition, and the
+# two wearing habits that ruin a first bottle.
 SAFETY_LINE = (
-    "Safety: flammable; ventilate; keep capped from heat, "
-    "sunlight, eyes, children and broken skin. Patch-test 1 "
-    "spray on inner forearm, wait 24 hours; stop if redness "
-    "or itching."
+    "Safety: flammable; ventilate; keep from heat, sun, eyes, "
+    "children, broken skin. Patch-test 1 spray inner forearm, "
+    "wait 24h; stop if red/itchy. Max 2 sprays; never rub wrists."
 )
 
 SECTIONS = (
@@ -108,7 +107,7 @@ PUBLIC_NOTES = tuple(HEART_GRAMS) + tuple(MIDDLE_GRAMS) + tuple(BASE_GRAMS)
 
 
 def layer_total(layer: dict) -> int:
-    """Grams in one layer, for the tare-between-layers check."""
+    """Grams in one layer, for the cumulative-read check."""
     return sum(layer.values())
 
 
@@ -120,6 +119,10 @@ def bench_check() -> None:
     assert heart == 9, heart
     assert middle == 4, middle
     assert base == 7, base
+    # The cumulative scale reads printed in step one.
+    assert base == 7
+    assert base + middle == 11
+    assert base + middle + heart == 20
     oils = heart + middle + base
     assert oils == 20, oils
     assert oils + ALCOHOL_GRAMS == BATCH_GRAMS
