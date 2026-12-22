@@ -119,10 +119,10 @@ def bench_check() -> None:
     assert heart == 9, heart
     assert middle == 4, middle
     assert base == 7, base
-    # The cumulative scale reads printed in step one.
-    assert base == 7
-    assert base + middle == 11
-    assert base + middle + heart == 20
+    # The cumulative scale reads printed in step one, in the order
+    # the layers land in the bottle: base, then middle, then heart.
+    cumulative_reads = (base, base + middle, base + middle + heart)
+    assert cumulative_reads == (7, 11, 20), cumulative_reads
     oils = heart + middle + base
     assert oils == 20, oils
     assert oils + ALCOHOL_GRAMS == BATCH_GRAMS
